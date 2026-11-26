@@ -1,0 +1,6 @@
+.env
+.cache/
+data/
+output/
+__pycache__/
+.venv/
