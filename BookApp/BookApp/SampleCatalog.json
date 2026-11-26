@@ -1,0 +1,897 @@
+[
+ {
+  "id": "sample-movie-spirited-away",
+  "title": "Spirited Away",
+  "mediaType": "movie",
+  "genres": [
+   "Fantasy",
+   "Animation"
+  ],
+  "year": 2001,
+  "embedding": [
+   0.9,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.3,
+   0.0,
+   0.7
+  ]
+ },
+ {
+  "id": "sample-movie-the-lord-of-the-rings-the-fellowship-of-the-ring",
+  "title": "The Lord of the Rings: The Fellowship of the Ring",
+  "mediaType": "movie",
+  "genres": [
+   "Fantasy",
+   "Adventure"
+  ],
+  "year": 2001,
+  "embedding": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.8
+  ]
+ },
+ {
+  "id": "sample-movie-interstellar",
+  "title": "Interstellar",
+  "mediaType": "movie",
+  "genres": [
+   "Science Fiction",
+   "Drama"
+  ],
+  "year": 2014,
+  "embedding": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.5,
+   0.4
+  ]
+ },
+ {
+  "id": "sample-movie-blade-runner-2049",
+  "title": "Blade Runner 2049",
+  "mediaType": "movie",
+  "genres": [
+   "Science Fiction",
+   "Noir"
+  ],
+  "year": 2017,
+  "embedding": [
+   0.0,
+   0.9,
+   0.0,
+   0.4,
+   0.0,
+   0.0,
+   0.8,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-movie-knives-out",
+  "title": "Knives Out",
+  "mediaType": "movie",
+  "genres": [
+   "Mystery",
+   "Comedy"
+  ],
+  "year": 2019,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-movie-pride-prejudice",
+  "title": "Pride & Prejudice",
+  "mediaType": "movie",
+  "genres": [
+   "Romance",
+   "Drama"
+  ],
+  "year": 2005,
+  "embedding": [
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.3,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-movie-get-out",
+  "title": "Get Out",
+  "mediaType": "movie",
+  "genres": [
+   "Horror",
+   "Thriller"
+  ],
+  "year": 2017,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.9,
+   0.0,
+   0.6,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-animatedShow-arcane",
+  "title": "Arcane",
+  "mediaType": "animatedShow",
+  "genres": [
+   "Fantasy",
+   "Steampunk"
+  ],
+  "year": 2021,
+  "embedding": [
+   0.6,
+   0.5,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.8,
+   0.4
+  ]
+ },
+ {
+  "id": "sample-animatedShow-avatar-the-last-airbender",
+  "title": "Avatar: The Last Airbender",
+  "mediaType": "animatedShow",
+  "genres": [
+   "Fantasy",
+   "Adventure"
+  ],
+  "year": 2005,
+  "embedding": [
+   0.9,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   0.9
+  ]
+ },
+ {
+  "id": "sample-animatedShow-over-the-garden-wall",
+  "title": "Over the Garden Wall",
+  "mediaType": "animatedShow",
+  "genres": [
+   "Fantasy",
+   "Folk Horror"
+  ],
+  "year": 2014,
+  "embedding": [
+   0.7,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   0.0,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-anime-attack-on-titan",
+  "title": "Attack on Titan",
+  "mediaType": "anime",
+  "genres": [
+   "Dark Fantasy",
+   "Action"
+  ],
+  "year": 2013,
+  "embedding": [
+   0.5,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   1.0,
+   0.3
+  ]
+ },
+ {
+  "id": "sample-anime-frieren-beyond-journey-s-end",
+  "title": "Frieren: Beyond Journey's End",
+  "mediaType": "anime",
+  "genres": [
+   "Fantasy",
+   "Adventure"
+  ],
+  "year": 2023,
+  "embedding": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.3,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-anime-cowboy-bebop",
+  "title": "Cowboy Bebop",
+  "mediaType": "anime",
+  "genres": [
+   "Science Fiction",
+   "Noir"
+  ],
+  "year": 1998,
+  "embedding": [
+   0.0,
+   0.8,
+   0.0,
+   0.3,
+   0.0,
+   0.3,
+   0.5,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-anime-your-name",
+  "title": "Your Name",
+  "mediaType": "anime",
+  "genres": [
+   "Romance",
+   "Fantasy"
+  ],
+  "year": 2016,
+  "embedding": [
+   0.6,
+   0.0,
+   0.8,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.3
+  ]
+ },
+ {
+  "id": "sample-anime-death-note",
+  "title": "Death Note",
+  "mediaType": "anime",
+  "genres": [
+   "Mystery",
+   "Thriller"
+  ],
+  "year": 2006,
+  "embedding": [
+   0.3,
+   0.0,
+   0.0,
+   0.9,
+   0.0,
+   0.0,
+   0.8,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-tvShow-severance",
+  "title": "Severance",
+  "mediaType": "tvShow",
+  "genres": [
+   "Science Fiction",
+   "Mystery"
+  ],
+  "year": 2022,
+  "embedding": [
+   0.0,
+   0.6,
+   0.0,
+   0.9,
+   0.0,
+   0.0,
+   0.6,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-tvShow-stranger-things",
+  "title": "Stranger Things",
+  "mediaType": "tvShow",
+  "genres": [
+   "Horror",
+   "Science Fiction"
+  ],
+  "year": 2016,
+  "embedding": [
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.7
+  ]
+ },
+ {
+  "id": "sample-tvShow-bridgerton",
+  "title": "Bridgerton",
+  "mediaType": "tvShow",
+  "genres": [
+   "Romance",
+   "Period Drama"
+  ],
+  "year": 2020,
+  "embedding": [
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.3,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-tvShow-sherlock",
+  "title": "Sherlock",
+  "mediaType": "tvShow",
+  "genres": [
+   "Mystery",
+   "Crime"
+  ],
+  "year": 2010,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.3,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-videoGame-the-witcher-3-wild-hunt",
+  "title": "The Witcher 3: Wild Hunt",
+  "mediaType": "videoGame",
+  "genres": [
+   "Fantasy",
+   "RPG"
+  ],
+  "year": 2015,
+  "embedding": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.7,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-videoGame-mass-effect-2",
+  "title": "Mass Effect 2",
+  "mediaType": "videoGame",
+  "genres": [
+   "Science Fiction",
+   "RPG"
+  ],
+  "year": 2010,
+  "embedding": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-videoGame-stardew-valley",
+  "title": "Stardew Valley",
+  "mediaType": "videoGame",
+  "genres": [
+   "Cozy",
+   "Simulation"
+  ],
+  "year": 2016,
+  "embedding": [
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-videoGame-hollow-knight",
+  "title": "Hollow Knight",
+  "mediaType": "videoGame",
+  "genres": [
+   "Dark Fantasy",
+   "Metroidvania"
+  ],
+  "year": 2017,
+  "embedding": [
+   0.7,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.7,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-videoGame-disco-elysium",
+  "title": "Disco Elysium",
+  "mediaType": "videoGame",
+  "genres": [
+   "Mystery",
+   "RPG"
+  ],
+  "year": 2019,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   0.8,
+   0.0,
+   0.4,
+   0.7,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-videoGame-resident-evil-4",
+  "title": "Resident Evil 4",
+  "mediaType": "videoGame",
+  "genres": [
+   "Horror",
+   "Action"
+  ],
+  "year": 2005,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.5
+  ]
+ },
+ {
+  "id": "sample-book-the-name-of-the-wind",
+  "title": "The Name of the Wind",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy"
+  ],
+  "year": 2007,
+  "embedding": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.7
+  ]
+ },
+ {
+  "id": "sample-book-mistborn-the-final-empire",
+  "title": "Mistborn: The Final Empire",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Heist"
+  ],
+  "year": 2006,
+  "embedding": [
+   0.9,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.5,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-book-a-wizard-of-earthsea",
+  "title": "A Wizard of Earthsea",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Coming of Age"
+  ],
+  "year": 1968,
+  "embedding": [
+   0.9,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.7
+  ]
+ },
+ {
+  "id": "sample-book-the-fifth-season",
+  "title": "The Fifth Season",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Science Fantasy"
+  ],
+  "year": 2015,
+  "embedding": [
+   0.7,
+   0.3,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.9,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-dune",
+  "title": "Dune",
+  "mediaType": "book",
+  "genres": [
+   "Science Fiction"
+  ],
+  "year": 1965,
+  "embedding": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.5,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-book-project-hail-mary",
+  "title": "Project Hail Mary",
+  "mediaType": "book",
+  "genres": [
+   "Science Fiction"
+  ],
+  "year": 2021,
+  "embedding": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.5,
+   0.0,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-book-neuromancer",
+  "title": "Neuromancer",
+  "mediaType": "book",
+  "genres": [
+   "Science Fiction",
+   "Cyberpunk"
+  ],
+  "year": 1984,
+  "embedding": [
+   0.0,
+   0.9,
+   0.0,
+   0.4,
+   0.0,
+   0.0,
+   0.7,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-the-martian",
+  "title": "The Martian",
+  "mediaType": "book",
+  "genres": [
+   "Science Fiction"
+  ],
+  "year": 2011,
+  "embedding": [
+   0.0,
+   0.9,
+   0.0,
+   0.0,
+   0.0,
+   0.7,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-gone-girl",
+  "title": "Gone Girl",
+  "mediaType": "book",
+  "genres": [
+   "Thriller",
+   "Mystery"
+  ],
+  "year": 2012,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.8,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-the-girl-with-the-dragon-tattoo",
+  "title": "The Girl with the Dragon Tattoo",
+  "mediaType": "book",
+  "genres": [
+   "Mystery",
+   "Crime"
+  ],
+  "year": 2005,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.7,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-mexican-gothic",
+  "title": "Mexican Gothic",
+  "mediaType": "book",
+  "genres": [
+   "Horror",
+   "Gothic"
+  ],
+  "year": 2020,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   0.6,
+   0.9,
+   0.0,
+   0.5,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-the-shining",
+  "title": "The Shining",
+  "mediaType": "book",
+  "genres": [
+   "Horror"
+  ],
+  "year": 1977,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.8,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-the-hating-game",
+  "title": "The Hating Game",
+  "mediaType": "book",
+  "genres": [
+   "Romance",
+   "Comedy"
+  ],
+  "year": 2016,
+  "embedding": [
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.7,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-pride-and-prejudice",
+  "title": "Pride and Prejudice",
+  "mediaType": "book",
+  "genres": [
+   "Romance",
+   "Classic"
+  ],
+  "year": 1813,
+  "embedding": [
+   0.0,
+   0.0,
+   0.9,
+   0.0,
+   0.0,
+   0.6,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-the-night-circus",
+  "title": "The Night Circus",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Romance"
+  ],
+  "year": 2011,
+  "embedding": [
+   0.7,
+   0.0,
+   0.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-six-of-crows",
+  "title": "Six of Crows",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Heist"
+  ],
+  "year": 2015,
+  "embedding": [
+   0.7,
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   0.0,
+   0.0,
+   0.8
+  ]
+ },
+ {
+  "id": "sample-book-the-hobbit",
+  "title": "The Hobbit",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Adventure"
+  ],
+  "year": 1937,
+  "embedding": [
+   0.9,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   0.9
+  ]
+ },
+ {
+  "id": "sample-book-red-rising",
+  "title": "Red Rising",
+  "mediaType": "book",
+  "genres": [
+   "Science Fiction",
+   "Dystopian"
+  ],
+  "year": 2014,
+  "embedding": [
+   0.0,
+   0.8,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.8,
+   0.6
+  ]
+ },
+ {
+  "id": "sample-book-the-thursday-murder-club",
+  "title": "The Thursday Murder Club",
+  "mediaType": "book",
+  "genres": [
+   "Mystery",
+   "Cozy"
+  ],
+  "year": 2020,
+  "embedding": [
+   0.0,
+   0.0,
+   0.0,
+   0.9,
+   0.0,
+   0.7,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "sample-book-piranesi",
+  "title": "Piranesi",
+  "mediaType": "book",
+  "genres": [
+   "Fantasy",
+   "Mystery"
+  ],
+  "year": 2020,
+  "embedding": [
+   0.7,
+   0.0,
+   0.0,
+   0.7,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+]
