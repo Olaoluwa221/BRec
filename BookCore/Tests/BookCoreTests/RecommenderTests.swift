@@ -117,15 +117,39 @@ struct FacetMatchingTests {
                                facets: [.tone: Embedding([0.9, 0.436]), .themes: Embedding([1, 0])],
                                facetText: [.themes: "power, betrayal"])
 
+    /// Facet-heavy weights (the app's old hand-set ones), to test the facet mechanism itself.
+    let facetHeavy = Recommender(facetWeights: [.themes: 0.25, .tone: 0.20, .story: 0.10, .characters: 0.10,
+                                                .setting: 0.08, .audience: 0.07],
+                                 overallWeight: 0.2, dislikePenalty: 0.5, diversity: 0)
+
     @Test func facetsCanOutweighOverallSimilarity() throws {
         let catalog = try Catalog(items: [darkShow, sameOverall, sameFeel])
         var profile = TasteProfile()
         profile.like(darkShow.id)
-        let picks = Recommender(diversity: 0).recommend(for: profile, from: catalog, limit: 2)
+        let picks = facetHeavy.recommend(for: profile, from: catalog, limit: 2)
         #expect(picks.map(\.book.id) == ["same-feel-book", "same-overall-book"])
         #expect(approxEqual(picks[0].score, 0.9077, tolerance: 1e-3))
         #expect(picks[0].because.map(\.id) == ["dark-show"])
         #expect(picks[0].sharedFacets == [.themes, .tone])
+    }
+
+    @Test func learnedDefaultsLeanOnTheOverallEmbedding() throws {
+        // The learned weights put about two-thirds of the weight on the overall embedding,
+        // so here the book that matches overall wins, unlike with facet-heavy weights.
+        let catalog = try Catalog(items: [darkShow, sameOverall, sameFeel])
+        var profile = TasteProfile()
+        profile.like(darkShow.id)
+        let picks = Recommender(diversity: 0).recommend(for: profile, from: catalog, limit: 2)
+        #expect(picks.map(\.book.id) == ["same-overall-book", "same-feel-book"])
+    }
+
+    @Test func learnedDefaultWeightsSumToOne() {
+        var total = Recommender.defaultOverallWeight
+        for weight in Recommender.defaultFacetWeights.values { total += weight }
+        #expect(approxEqual(total, 1, tolerance: 0.01))
+        let recommender = Recommender()
+        #expect(recommender.overallWeight == Recommender.defaultOverallWeight)
+        #expect(recommender.dislikePenalty == Recommender.defaultDislikePenalty)
     }
 
     @Test func withoutFacetWeightsOnlyOverallCounts() {

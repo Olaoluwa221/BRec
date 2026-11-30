@@ -27,10 +27,25 @@ public struct Recommendation: Identifiable, Sendable {
 ///    and great romance picks instead of a bland average of the two.
 /// 3. **Dislikes** subtract a penalty based on the closest disliked item.
 /// 4. **Variety**: maximal marginal relevance avoids near-duplicate picks.
+///
+/// The default weights are **learned**, not hand-set: a logistic regression trained on
+/// 2,341 Amazon reviewers (films they liked -> books they enjoyed), then rescaled to raw
+/// similarities and normalized so all seven weights sum to 1. On held-out reviewers this
+/// scoring gets Hit@10 22.5% vs 16.8% for the old hand-set weights (see the evaluation
+/// report, pipeline/evaluate.py). The overall embedding carries most of the signal.
 public struct Recommender: Sendable {
+    /// Learned facet weights (see the type's documentation). The old hand-set weights were
+    /// themes 0.25, tone 0.20, story 0.10, characters 0.10, setting 0.08, audience 0.07,
+    /// with overall 0.20.
     public static let defaultFacetWeights: [Facet: Float] = [
-        .themes: 0.25, .tone: 0.20, .story: 0.10, .characters: 0.10, .setting: 0.08, .audience: 0.07,
+        .characters: 0.107, .setting: 0.082, .tone: 0.055, .themes: 0.043, .story: 0.024, .audience: 0.013,
     ]
+    /// Learned weight of the overall embedding.
+    public static let defaultOverallWeight: Float = 0.677
+    /// Chosen on held-out reviewers: dislikes barely helped in the evaluation data, and a
+    /// penalty of 0.1 scored best (0.5 cost about half a point of Hit@10). It still pushes
+    /// recommendations away from thumbs-down items.
+    public static let defaultDislikePenalty: Float = 0.1
 
     /// Weight of each facet in item similarity (missing facets count as 0).
     public var facetWeights: [Facet: Float] { didSet { weightTable = Recommender.table(facetWeights) } }
@@ -38,7 +53,7 @@ public struct Recommender: Sendable {
     public var overallWeight: Float
     /// How "max-like" the pooling over liked items is. Small (0.05) ≈ only the best match
     /// counts; large (1) ≈ a plain average. 0.1 lets the best match lead while several
-    /// good matches still add up a little.
+    /// good matches still add up a little (chosen on held-out reviewers; it beat averaging).
     public var poolingTemperature: Float
     /// How strongly the closest thumbs-down item lowers a book's score (0 = ignore dislikes).
     public var dislikePenalty: Float
@@ -51,9 +66,9 @@ public struct Recommender: Sendable {
     private var weightTable: [Float]
 
     public init(facetWeights: [Facet: Float] = Recommender.defaultFacetWeights,
-                overallWeight: Float = 0.2,
+                overallWeight: Float = Recommender.defaultOverallWeight,
                 poolingTemperature: Float = 0.1,
-                dislikePenalty: Float = 0.5,
+                dislikePenalty: Float = Recommender.defaultDislikePenalty,
                 diversity: Float = 0.3,
                 explanationCount: Int = 2) {
         self.facetWeights = facetWeights
