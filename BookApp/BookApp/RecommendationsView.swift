@@ -1,7 +1,6 @@
 import SwiftUI
 import BookCore
 
-/// Book picks based on the user's favorites, with quick feedback buttons.
 struct RecommendationsView: View {
     let store: RecommendationStore
 
@@ -33,14 +32,12 @@ struct RecommendationRow: View {
 
     private var book: CatalogItem { recommendation.book }
 
-    /// "2015 · Fantasy · Heist"
     private var details: String {
         var parts = book.genres
         if let year = book.year { parts.insert(String(year), at: 0) }
         return parts.joined(separator: " · ")
     }
 
-    /// "Because you liked Arcane and Hollow Knight: similar tone and themes"
     private var reason: String? {
         guard !recommendation.because.isEmpty else { return nil }
         let titles = recommendation.because.map(\.title)

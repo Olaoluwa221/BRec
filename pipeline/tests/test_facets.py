@@ -45,13 +45,11 @@ def groq_reply(content, finish="stop"):
     return {"choices": [{"finish_reason": finish, "message": {"content": content}}]}
 
 
-# ---------- schema, prompt, parsing ----------
 
 def test_schema_requires_exactly_the_swift_facets_and_is_strict_compatible():
     entry = SCHEMA["properties"]["items"]["items"]
     assert tuple(entry["required"]) == ("id", *FACETS)
     assert FACETS == ("tone", "themes", "setting", "characters", "story", "audience")
-    # Groq's strict mode needs every property required and additionalProperties false everywhere.
     assert SCHEMA["additionalProperties"] is False and entry["additionalProperties"] is False
     assert set(entry["required"]) == set(entry["properties"])
 
@@ -64,8 +62,7 @@ def test_batch_prompt_uses_only_wikipedia_text_when_available():
     assert ("[1]\nid: ol-1\nTitle: Dune\nKind: book (1965)\n"
             "Text (from Wikipedia): Paul Atreides moves to the desert planet Arrakis.") in prompt
     first = prompt.split("[2]")[0]
-    assert "Science Fiction" not in first and "Herbert" not in first  # nothing but the Wikipedia text
-    # No Wikipedia text: fall back to the source's own description, genres and tags.
+    assert "Science Fiction" not in first and "Herbert" not in first                                  
     assert "Genres: RPG\nTags: open world\nText (from the catalog source): Source blurb." in prompt
 
 
@@ -99,9 +96,9 @@ def test_parse_items_keeps_requested_usable_entries():
     items = [item("a"), item("b"), item("c")]
     text = json.dumps({"items": [
         {"id": "a", **{f: "x" for f in FACETS}},
-        {"id": "zzz", **{f: "y" for f in FACETS}},       # garbled id: matched by position (b)
-        {"id": "c", **{f: "" for f in FACETS}},          # empty: dropped
-        {"id": "not-asked", **{f: "z" for f in FACETS}},  # extra: ignored
+        {"id": "zzz", **{f: "y" for f in FACETS}},                                            
+        {"id": "c", **{f: "" for f in FACETS}},                          
+        {"id": "not-asked", **{f: "z" for f in FACETS}},                  
     ]})
     result = parse_items(text, items)
     assert set(result) == {"a", "b"} and result["b"]["tone"] == "y"
@@ -112,7 +109,6 @@ def test_parse_items_handles_bad_answers(text):
     assert parse_items(text, [item("a")]) == {}
 
 
-# ---------- providers ----------
 
 def test_groq_request_shape():
     items = [item("a"), item("b")]
@@ -141,8 +137,8 @@ def test_groq_rotates_models_when_daily_quota_runs_out():
     assert set(extractor(items)) == {"a"}
     assert set(extractor(items)) == {"a"}
     models = [r["body"]["model"] for r in client.requests]
-    assert models == ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"]  # exhausted model skipped after
-    assert "reasoning_effort" not in client.requests[1]["body"]                       # only for gpt-oss
+    assert models == ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"]                                 
+    assert "reasoning_effort" not in client.requests[1]["body"]                                         
 
 
 def test_groq_raises_when_every_model_is_out_of_quota():
@@ -177,7 +173,6 @@ def test_claude_request_shape():
     assert "temperature" not in body
 
 
-# ---------- running it ----------
 
 def test_extract_all_batches_resumes_and_retries_misses(tmp_path):
     out = tmp_path / "facets.jsonl"
@@ -208,7 +203,7 @@ def test_extract_all_stops_cleanly_when_quota_is_gone(tmp_path):
             raise AllModelsExhausted("out")
         return fake_extractor(batch)
 
-    done = extract_all(items, runs_out, out, batch_size=2)  # no exception
+    done = extract_all(items, runs_out, out, batch_size=2)                
     assert set(done) == {"i0", "i1"}
     assert set(extract_all(items, fake_extractor, out, batch_size=2)) == {f"i{n}" for n in range(6)}
 
@@ -233,17 +228,15 @@ def test_http_client_signals_daily_quota_instead_of_sleeping(tmp_path, monkeypat
         client.post_json("https://example.test", json_body={"x": 1})
 
 
-# ---------- packing ----------
 
 def test_pack_round_trip_matches_swift_format():
     vector = np.array([0.6, -0.8], dtype=np.float32)
     packed = pack(vector)
     assert list(np.frombuffer(base64.b64decode(packed), dtype=np.int8)) == [76, -102]
     assert np.allclose(unpack(packed), vector, atol=0.01)
-    assert pack(np.array([1.0, 0.0])) == "fwA="  # the same bytes the Swift test decodes
+    assert pack(np.array([1.0, 0.0])) == "fwA="                                         
 
 
-# ---------- facet-aware build ----------
 
 def test_build_with_facets_writes_packed_facets_and_book_facet_text(tmp_path):
     items = [
@@ -260,12 +253,11 @@ def test_build_with_facets_writes_packed_facets_and_book_facet_text(tmp_path):
     validate_catalog(catalog)
     entries = {e["id"]: e for e in catalog}
 
-    assert isinstance(entries["book-b"]["embedding"], str)        # packed overall vector
-    assert set(entries["book-b"]["facets"]) == {"tone", "themes"}  # packed facet vectors
+    assert isinstance(entries["book-b"]["embedding"], str)                               
+    assert set(entries["book-b"]["facets"]) == {"tone", "themes"}                        
     assert entries["book-b"]["facetText"]["themes"] == "power, betrayal, ambition"
-    assert "facetText" not in entries["show"]                     # only books carry text
+    assert "facetText" not in entries["show"]                                            
 
-    # Same tone and themes beats an unrelated book, whatever the overall text says.
     assert vectors.similarity(0, 2) > vectors.similarity(0, 1)
 
     path = tmp_path / "Catalog.json"
@@ -290,7 +282,6 @@ def test_facet_with_identical_text_everywhere_is_left_out():
     assert all(set(e["facets"]) == {"tone"} for e in catalog)
 
 
-# ---------- Groq json_validate_failed recovery (seen in a real trial run) ----------
 
 def groq_json_failure(generated):
     body = json.dumps({"error": {"message": "Failed to generate JSON. Please adjust your prompt.",
@@ -324,13 +315,13 @@ def test_groq_recovers_rejected_batch_then_retries_the_rest_one_by_one():
         prompt = body["messages"][1]["content"]
         if "Describe these 3 works" in prompt:
             return groq_json_failure(cut_off)
-        return groq_reply(answer([items[2]]))  # the single-item retry for "c" works
+        return groq_reply(answer([items[2]]))                                       
 
     client = FakeClient(reply)
     result = GroqExtractor(client, "k")(items)
     assert set(result) == {"a", "b", "c"}
     assert result["a"]["tone"] == "steamy, tension-filled"
-    assert len(client.requests) == 2  # one batch + one retry for the item that was cut off
+    assert len(client.requests) == 2                                                       
 
 
 def test_groq_empty_failed_generation_retries_each_item():
@@ -386,9 +377,9 @@ def test_facets_are_redone_when_the_wikipedia_text_changes(tmp_path):
     assert sorted(calls) == ["a", "b"]
     calls.clear()
     extract_all(items, counting, out, contexts={"a": "Intro only."})
-    assert calls == []                                  # nothing changed
+    assert calls == []                                                   
     extract_all(items, counting, out, contexts={"a": "Intro. Plot: a real plot now."})
-    assert calls == ["a"]                               # only the item whose text changed
+    assert calls == ["a"]                                                                 
     assert set(load_facets(out)) == {"a", "b"}
 
 

@@ -97,7 +97,6 @@ class WikiText:
         return "\n".join(p for p in parts if p)
 
 
-# ---------- finding articles ----------
 
 def wikidata_articles(client: ApiClient, items: list[RawItem], batch: int = 100) -> dict[str, str]:
     """{item id: English Wikipedia article title} for items Wikidata can map by ID."""
@@ -247,7 +246,6 @@ def _norm(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
 
 
-# ---------- reading articles ----------
 
 def fetch_article(client: ApiClient, title: str) -> str:
     data = client.get_json(WIKI_API, params={"action": "query", "prop": "extracts", "explaintext": 1,
@@ -296,7 +294,6 @@ def _clean(text: str) -> str:
     return _WS.sub(" ", text).strip()
 
 
-# ---------- running it ----------
 
 def fetch_all(client: ApiClient, items: list[RawItem], out_path: Path, use_search: bool = True) -> dict[str, WikiText]:
     """Finds and reads an article for every item not already in out_path (appending as it goes)."""

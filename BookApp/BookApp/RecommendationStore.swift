@@ -2,18 +2,10 @@ import Foundation
 import Observation
 import BookCore
 
-/// The app's single source of truth: loads the catalog, keeps the user's
-/// favorites, ratings and lists, and keeps recommendations up to date.
-///
-/// Data is always saved on the device first, so the app stays fast and works
-/// offline. When someone is signed in, every change is also sent to Supabase,
-/// and the server copy is pulled in at launch and whenever the app comes back
-/// to the foreground.
 @MainActor
 @Observable
 final class RecommendationStore {
     enum SyncStatus: Equatable {
-        case off            // guest: data stays on this device
         case syncing
         case synced(Date)
         case failed(String)
@@ -47,8 +39,6 @@ final class RecommendationStore {
         wantToReadIDs = Set(defaults.stringArray(forKey: Key.wantToRead) ?? [])
     }
 
-    /// Loads Catalog.json (from the Python pipeline), or SampleCatalog.json if it isn't
-    /// in the app yet. Decoding a big catalog takes a moment, so it happens off the main thread.
     func loadCatalog() async {
         guard catalog == nil else { return }
         guard let url = Bundle.main.url(forResource: "Catalog", withExtension: "json")
@@ -66,9 +56,6 @@ final class RecommendationStore {
         }
     }
 
-    // MARK: - Reading
-
-    /// Everything the user has hearted, alphabetically.
     var favorites: [CatalogItem] { items(withIDs: profile.liked.keys) }
     var wantToReadBooks: [CatalogItem] { items(withIDs: wantToReadIDs) }
     var readBooks: [CatalogItem] { items(withIDs: readIDs) }
@@ -78,7 +65,6 @@ final class RecommendationStore {
     func isLiked(_ item: CatalogItem) -> Bool { profile.liked[item.id] != nil }
     func isWantToRead(_ book: CatalogItem) -> Bool { wantToReadIDs.contains(book.id) }
 
-    /// With an empty query, lists the most popular items (of the chosen type).
     func search(_ query: String, type: MediaType?) -> [CatalogItem] {
         guard let catalog else { return [] }
         let types = type.map { Set([$0]) } ?? Set(MediaType.allCases)
@@ -87,8 +73,6 @@ final class RecommendationStore {
         }
         return catalog.search(query, in: types, limit: 50)
     }
-
-    // MARK: - Changing
 
     func toggleLike(_ item: CatalogItem) {
         let id = item.id
@@ -124,7 +108,6 @@ final class RecommendationStore {
         changed()
     }
 
-    /// Moves a book to "Read" (and off "Want to read").
     func markRead(_ book: CatalogItem) {
         let id = book.id
         readIDs.insert(id)
@@ -143,16 +126,11 @@ final class RecommendationStore {
         changed()
     }
 
-    /// Clears favorites, ratings and lists, on this device and (if signed in) the server.
     func startOver() {
         apply(UserData())
         push { try await $0.deleteAll() }
     }
 
-    // MARK: - Sync lifecycle
-
-    /// Call after sign-in or at launch with a saved session.
-    /// Anything saved here as a guest is merged into the account.
     func connect(_ service: SyncService) async {
         sync = service
         syncStatus = .syncing
@@ -170,10 +148,8 @@ final class RecommendationStore {
         }
     }
 
-    /// Pulls the latest from the server (changes made on other devices).
     func refreshFromServer() async {
         guard let sync else { return }
-        // If a change failed to upload, merge instead of overwriting so it isn't lost.
         if case .failed = syncStatus {
             await connect(sync)
             return
@@ -187,19 +163,15 @@ final class RecommendationStore {
         }
     }
 
-    /// Call on sign-out or account deletion. Clears this device's copy so the
-    /// next person to use the phone doesn't see it.
     func disconnect() {
         sync = nil
         syncStatus = .off
         apply(UserData())
     }
 
-    // MARK: - Private
-
-    /// Server wins when both sides rated the same item; everything else is combined.
     private static func merge(remote: UserData, local: UserData) -> UserData {
         var merged = remote
+        // Server ratings win conflicts; missing local changes fill in the rest.
         let remoteRated = remote.profile.ratedIDs
         for (id, weight) in local.profile.liked where !remoteRated.contains(id) {
             merged.profile.like(id, weight: weight)
@@ -219,9 +191,6 @@ final class RecommendationStore {
         changed()
     }
 
-    /// Sends one change to the server in the background. Local data is already saved;
-    /// a failure shows in the Account tab, and the next sync merges this device's
-    /// data back in instead of overwriting it.
     private func push(_ operation: @escaping @Sendable (SyncService) async throws -> Void) {
         guard let sync else { return }
         Task {
@@ -243,13 +212,12 @@ final class RecommendationStore {
         refresh()
     }
 
-    /// Recomputes picks in the background (comparing every book with every favorite,
-    /// facet by facet, takes a moment on big catalogs). Only the latest request wins.
     private func refresh() {
         guard let catalog else {
             recommendations = []
             return
         }
+        // Cancel older work so rapid changes only publish the latest result.
         let profile = profile
         let excluded = readIDs.union(wantToReadIDs)
         let recommender = recommender

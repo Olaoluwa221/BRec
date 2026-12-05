@@ -34,7 +34,6 @@ struct EmbeddingTests {
     }
 
     @Test func decodesPackedBase64Bytes() throws {
-        // Bytes 127, 0 -> values 1, 0.   Bytes 129 (-127), 0 -> values -1, 0.
         let up = try JSONDecoder().decode(Embedding.self, from: Data("\"fwA=\"".utf8))
         #expect(up.values == [1, 0])
         let down = try JSONDecoder().decode(Embedding.self, from: Data("\"gQA=\"".utf8))

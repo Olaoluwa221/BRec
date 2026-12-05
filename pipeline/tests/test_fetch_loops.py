@@ -31,7 +31,7 @@ def test_tmdb_stops_at_limit_and_filters_genres():
 
     items = tmdb.fetch(FakeClient(handler), "token", movies=4, tv=1, animated=1)
     movies = [i for i in items if i.media_type == "movie"]
-    assert len(movies) == 4 and all(not i.id.endswith("0") for i in movies)  # documentaries (i == 0) skipped
+    assert len(movies) == 4 and all(not i.id.endswith("0") for i in movies)                                  
     assert [i.id for i in items if i.media_type == "tvShow"] == ["tmdb-tv-500"]
     assert [i.id for i in items if i.media_type == "animatedShow"] == ["tmdb-tv-901"]
 
@@ -82,7 +82,7 @@ def test_openlibrary_dedupes_across_subjects_and_respects_limit():
     client = FakeClient(handler)
     items = openlibrary.fetch(client, limit=25)
     assert len(items) == 25
-    assert items[0].id == "ol-OL40W"  # most shelved first
+    assert items[0].id == "ol-OL40W"                      
     assert len({i.id for i in items}) == 25
 
     fast = openlibrary.fetch(FakeClient(handler), limit=5, with_descriptions=False)

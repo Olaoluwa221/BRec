@@ -7,15 +7,10 @@ public enum CatalogError: Error, Equatable {
     case facetDimensionMismatch(itemID: String, facet: Facet, expected: Int, found: Int)
 }
 
-/// Every item the app knows about. Validated on creation so the rest of the
-/// code can assume ids are unique, all embeddings have the same dimension,
-/// and each facet's vectors have the same dimension as each other.
 public struct Catalog: Sendable {
-    /// In file order. Catalogs from the pipeline are ordered most popular first.
     public let items: [CatalogItem]
     public let dimension: Int
     private let itemsByID: [String: CatalogItem]
-    /// Folded titles, computed once so search stays fast on big catalogs.
     private let searchKeys: [String]
 
     public init(items: [CatalogItem]) throws {
@@ -45,8 +40,6 @@ public struct Catalog: Sendable {
         self.searchKeys = items.map { Catalog.fold($0.title) }
     }
 
-    /// Loads a catalog from a JSON array of items (the format your Python
-    /// embedding script should write).
     public init(jsonData: Data) throws {
         let items = try JSONDecoder().decode([CatalogItem].self, from: jsonData)
         try self.init(items: items)
@@ -60,15 +53,12 @@ public struct Catalog: Sendable {
         items.filter { $0.mediaType == type }
     }
 
-    /// Simple title search for the "pick your favorites" screen.
-    /// Ignores case and accents ("pokemon" finds "Pokémon").
     public func search(_ query: String,
                        in types: Set<MediaType> = Set(MediaType.allCases),
                        limit: Int = 20) -> [CatalogItem] {
+        // Fold once per catalog item, then again only for the current query.
         let needle = Catalog.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !needle.isEmpty else { return [] }
-        // Titles that start with the query come first; otherwise keep catalog
-        // order (most popular first for pipeline catalogs).
         let matches = items.indices.filter {
             types.contains(items[$0].mediaType) && searchKeys[$0].contains(needle)
         }
@@ -81,8 +71,6 @@ public struct Catalog: Sendable {
         return sorted.prefix(limit).map { items[$0] }
     }
 
-    /// The first `limit` items of the given types, in catalog order (most popular first
-    /// for pipeline catalogs). Used for browsing before the user types anything.
     public func popular(in types: Set<MediaType> = Set(MediaType.allCases), limit: Int = 200) -> [CatalogItem] {
         Array(items.lazy.filter { types.contains($0.mediaType) }.prefix(limit))
     }

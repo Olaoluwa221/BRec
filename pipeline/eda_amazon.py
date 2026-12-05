@@ -63,7 +63,6 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     lines: list[str] = ["# Exploratory data analysis\n", f"Data: `{d.name}`\n"]
 
-    # ---------- load ----------
     ratings = []
     with (d / "ratings.csv").open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -77,7 +76,6 @@ def main() -> None:
                     works[item["id"]] = item
     people = sorted({r[0] for r in ratings})
 
-    # ---------- 1. size and structure ----------
     n_films = sum(1 for w in works.values() if w["media_type"] == "movie")
     n_books = sum(1 for w in works.values() if w["media_type"] == "book")
     by_domain = Counter(r[2] for r in ratings)
@@ -90,7 +88,6 @@ def main() -> None:
     lines.append("Most people have rated only a small share of the works: the data is *sparse*, which is "
                  "normal for recommendation data.\n")
 
-    # ---------- 2. class balance: the stars ----------
     stars = {dom: Counter(round(r[3]) for r in ratings if r[2] == dom) for dom in ("movie", "book")}
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     xs = [1, 2, 3, 4, 5]
@@ -116,7 +113,6 @@ def main() -> None:
               "top of the list?) rather than predicting star ratings, and books a person never rated are "
               "treated as unknown, not as disliked.\n"]
 
-    # ---------- 3. activity per person ----------
     per_person = defaultdict(lambda: [0, 0, 0, 0])
     for u, _, dom, r, _ in ratings:
         s = per_person[u]
@@ -147,7 +143,6 @@ def main() -> None:
               "Figure `fig2_per_person.png`. A few very active people rate far more than the rest (a long "
               "tail). Metrics are averaged per person, so heavy raters don't dominate the results.\n"]
 
-    # ---------- 4. popularity per work ----------
     per_work = Counter(r[1] for r in ratings)
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     for mt, col, label in (("movie", FILM, "Films"), ("book", BOOK, "Books")):
@@ -166,7 +161,6 @@ def main() -> None:
               "- This is why *most popular* is a strong baseline, and it has to be beaten for a "
               "recommender to count as personal.\n"]
 
-    # ---------- 5. missing values ----------
     fields = (("Description", lambda w: len(w.get("synopsis") or "") >= 60),
               ("Director / author", lambda w: bool(w.get("creators"))),
               ("Genres", lambda w: bool(w.get("genres"))),
@@ -195,7 +189,6 @@ def main() -> None:
               "the method, because the facets are written from Wikipedia text, not from these fields. "
               "Works with no usable text at all were already dropped during preparation.\n"]
 
-    # ---------- 6. duplicates ----------
     titles = defaultdict(list)
     for w in works.values():
         titles[(w["media_type"], norm_title(w["title"]))].append(w)
@@ -214,7 +207,6 @@ def main() -> None:
             lines.append(f"| {'Film' if mt == 'movie' else 'Book'} | {v[0]['title']} | {creators} |")
         lines.append("")
 
-    # ---------- 7. time ----------
     years = Counter(datetime.fromtimestamp(r[4] / 1000, tz=timezone.utc).year for r in ratings)
     fig, ax = plt.subplots(figsize=(6.4, 3.0))
     ys_ = sorted(years)
@@ -226,7 +218,6 @@ def main() -> None:
     lines += ["## 7. Time span\n",
               f"Ratings were written between {ys_[0]} and {ys_[-1]} (figure `fig5_years.png`).\n"]
 
-    # ---------- 8. text coverage (if the later steps have run) ----------
     wiki_path, facets_path = d / "wikipedia.jsonl", d / "facets.jsonl"
     if wiki_path.exists():
         wiki = {}
@@ -281,7 +272,6 @@ def main() -> None:
             lines.append(f"| {fct} | {k / len(works):.0%} |")
         lines.append("")
 
-    # ---------- split ----------
     rng = random.Random(args.seed)
     order = people[:]
     rng.shuffle(order)

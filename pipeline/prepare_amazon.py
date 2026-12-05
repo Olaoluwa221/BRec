@@ -21,7 +21,6 @@ from catalog_pipeline.text import clean_text, embedding_text  # noqa: E402
 
 LIKED = 4.0  # a rating of 4 or 5 stars counts as "enjoyed"
 
-# ---------- cleaning rules ----------
 
 # Formats and edition words in movie listing titles: "Inception [Blu-ray]", "Alien (Director's Cut) (DVD)".
 MOVIE_NOISE = re.compile(
@@ -40,8 +39,7 @@ NOT_A_FILM = re.compile(
     r"workout|fitness|yoga|pilates|exercise|tai chi|zumba|aerobics|dance lesson|how to|instructional|"
     r"lecture|course|concert|live at|live in|music video|karaoke|sermon|bible study|documentary|"
     r"behind the scenes|making of|soundtrack|anthology|two-movie|\d-movie|movie collection)\b", re.IGNORECASE)
-# Category words that mean "not a narrative film". TV and anime are out of scope for a
-# movies-to-books question; "tv" is matched as a whole category only ("Movies & TV" is every listing).
+# Category words that exclude non-narrative films.
 NOT_A_FILM_CATEGORY_WORDS = (
     "fitness", "exercise", "yoga", "documentar", "special interest", "music video", "concert",
     "performing arts", "educational", "instructional", "faith", "religio", "sports", "anime",
@@ -241,7 +239,6 @@ def classify_book(meta: dict) -> tuple[RawItem | None, str]:
                    external_ids={"amazon": meta["parent_asin"]}), ""
 
 
-# ---------- stages ----------
 
 @dataclass
 class Summary:

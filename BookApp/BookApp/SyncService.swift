@@ -2,7 +2,6 @@ import Foundation
 import Supabase
 import BookCore
 
-/// Everything about a user that follows them between devices.
 nonisolated struct UserData: Sendable, Equatable {
     var profile = TasteProfile()
     var read: Set<String> = []
@@ -14,8 +13,6 @@ nonisolated enum UserList: String, Codable, Sendable {
     case wantToRead = "want_to_read"
 }
 
-/// Reads and writes one signed-in user's data in Supabase.
-/// Table layout lives in Supabase/schema.sql.
 nonisolated struct SyncService: Sendable {
     let client: SupabaseClient
     let userID: UUID
@@ -23,7 +20,6 @@ nonisolated struct SyncService: Sendable {
     nonisolated private struct RatingRow: Codable, Sendable {
         let userID: UUID
         let itemID: String
-        let rating: String   // "like" or "dislike"
         let weight: Float
 
         enum CodingKeys: String, CodingKey {
@@ -46,8 +42,6 @@ nonisolated struct SyncService: Sendable {
     }
 
     private var userFilter: String { userID.uuidString }
-
-    // MARK: - Read
 
     func fetch() async throws -> UserData {
         let ratings: [RatingRow] = try await client.from("ratings")
@@ -78,8 +72,6 @@ nonisolated struct SyncService: Sendable {
         return data
     }
 
-    // MARK: - Write one change
-
     func setRating(itemID: String, liked: Bool, weight: Float = 1) async throws {
         let row = RatingRow(userID: userID, itemID: itemID, rating: liked ? "like" : "dislike", weight: weight)
         try await client.from("ratings").upsert(row).execute()
@@ -108,9 +100,6 @@ nonisolated struct SyncService: Sendable {
         }
     }
 
-    // MARK: - Bulk
-
-    /// Writes everything in `data` to the server (used when a guest signs in).
     func upload(_ data: UserData) async throws {
         var ratings: [RatingRow] = data.profile.liked.map {
             RatingRow(userID: userID, itemID: $0.key, rating: "like", weight: $0.value)
@@ -129,7 +118,6 @@ nonisolated struct SyncService: Sendable {
         }
     }
 
-    /// Removes all of this user's ratings and lists ("Start over").
     func deleteAll() async throws {
         try await client.from("ratings").delete().eq("user_id", value: userFilter).execute()
         try await client.from("list_items").delete().eq("user_id", value: userFilter).execute()

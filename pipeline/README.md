@@ -1,7 +1,11 @@
-# Catalog pipeline
+# Catalog pipeline and evaluation
 
-Builds `Catalog.json`, the app's catalog of movies, TV shows, anime, animated shows,
-games and books. Runs on Windows (or Mac/Linux) with Python.
+This folder does two jobs, both in Python on Windows (or Mac/Linux):
+
+- **Builds `Catalog.json`**, the app's catalog of movies, TV shows, anime, animated shows,
+  games and books (sections 1-4).
+- **Evaluates the recommender** on Amazon Reviews 2023: does matching by meaning find books
+  people enjoyed, compared with a behavior-based baseline? (section 5)
 
 ```
 1. fetch_sources.py   ->  data/raw/*.jsonl       download from TMDB, AniList, IGDB, Open Library
@@ -127,6 +131,88 @@ since the item ids changed.
 Vectors are stored compressed (one byte per number), so the file is roughly 10-15 MB
 with the defaults. For a smaller one, use `--dims 256` and/or `--facet-dims 64`.
 
+## 5. Amazon Reviews evaluation
+
+Tests whether the plots of a person's favorite films predict books they'll enjoy, on real
+people who rated both. It reuses the catalog steps above on a subset of Amazon titles.
+
+### Extra setup
+
+`requirements.txt` already includes the two extra packages this needs, DuckDB and
+matplotlib. Download these four files from [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/)
+into `data/amazon/` (they're large; `data/` is ignored by git):
+
+- Ratings only (0-core), `user_id,parent_asin,rating,timestamp`:
+  [Books.csv.gz](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Books.csv.gz),
+  [Movies_and_TV.csv.gz](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Movies_and_TV.csv.gz)
+- Item details:
+  [meta_Books.jsonl.gz](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_Books.jsonl.gz),
+  [meta_Movies_and_TV.jsonl.gz](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_Movies_and_TV.jsonl.gz)
+
+### Steps
+
+```
+python prepare_amazon.py
+python make_eval_subset.py
+python fetch_wikipedia.py --raw-dir data/amazon/eval_1000_1000/raw --out data/amazon/eval_1000_1000/wikipedia.jsonl
+python extract_facets.py --raw-dir data/amazon/eval_1000_1000/raw --wikipedia data/amazon/eval_1000_1000/wikipedia.jsonl --out data/amazon/eval_1000_1000/facets.jsonl
+python build_catalog.py --raw-dir data/amazon/eval_1000_1000/raw --facets data/amazon/eval_1000_1000/facets.jsonl --out data/amazon/eval_1000_1000/EvalCatalog.json
+python eda_amazon.py
+python evaluate.py
+```
+
+| Step | What it does | Writes |
+|---|---|---|
+| `prepare_amazon.py` | Joins ratings with item details (DuckDB), keeps people who rated 4-5 stars on at least 5 films and 2 books, and cleans the listings: drops non-fiction and non-novels, box sets, TV seasons and workout videos, merges editions of the same work, and drops works with too little text. The slowest step. | `data/amazon/prepared/` |
+| `make_eval_subset.py` | Keeps the 1,000 most-rated films and 1,000 most-rated books (`--films`, `--books`), and the people who still liked 5+ films and 2+ books among them | `data/amazon/eval_1000_1000/` (`raw/`, `ratings.csv`, `summary.md`) |
+| `fetch_wikipedia.py`, `extract_facets.py`, `build_catalog.py` | The same steps as the app's catalog, on the subset. The facet step takes about 3 days on Groq's free tier. | `wikipedia.jsonl`, `facets.jsonl`, `EvalCatalog.json` |
+| `eda_amazon.py` | Exploratory charts and numbers, and the split by person: 60% train, 20% validation, 20% test (`--seed 42`) | `eda/` (charts, `eda_summary.md`), `split.csv` |
+| `evaluate.py` | Trains and scores every model and runs the experiments | `results/` |
+
+`eda_amazon.py` and `split.csv` call the validation group `dev`.
+
+### What `evaluate.py` measures
+
+For each test person, the model sees only their films (4-5 stars = liked, 1-2 = disliked) and
+ranks every book. The books they rated 4-5 are the hidden answers. Scores per person, averaged:
+**Hit@10** (at least one enjoyed book in the top 10), **Recall@10** and **NDCG@10** (more credit
+for enjoyed books ranked higher), with 95% bootstrap confidence intervals and paired significance
+tests against the main approach.
+
+- **Most popular:** books enjoyed by the most train people, the same list for everyone (sanity check).
+- **Collaborative filtering (baseline):** "people who enjoyed these films also enjoyed these
+  books", learned from train people's ratings. Knows nothing about the stories.
+- **Hand-weighted:** the app's old scoring, with facet weights set by hand.
+- **Learned weights (main approach):** logistic regression learns how much each similarity
+  (overall + six facets, plus closeness to disliked films) counts. This is the trainable part.
+- **Learned + CF:** the main approach with the collaborative-filtering score as one more feature.
+
+Experiments, each changing one thing and retraining: **E1** removes components (overall only,
+facets only, plot facets only, no plot facets, no dislikes); **E2** trains on 10/25/50/100% of
+train people, 5 repeats each, for the main approach and the baseline; **E3** varies the pooling
+temperature and plain averaging, chosen on validation people.
+
+Outputs in `results/`: `results.md` (every table), `metrics.csv`, `summary.json`, `examples.md`
+(real test people and their recommendations) and the charts `fig_main_comparison.png`,
+`fig_e1_components.png`, `fig_e2_training_size.png`, `fig_e3_temperature.png` and
+`fig_learned_weights.png`. Everything after the facets runs in a few minutes.
+
+### Results (eval_1000_1000: 3,902 people, 781 in test)
+
+| Model | Hit@10 | NDCG@10 |
+|---|---|---|
+| Random picks | 5.4% | |
+| Most popular | 21.5% | 0.054 |
+| Collaborative filtering (baseline) | 21.5% | 0.052 |
+| Hand-weighted | 16.8% | 0.041 |
+| Learned weights (main) | 22.3% | 0.060 |
+| Learned weights + CF | 27.3% | 0.071 |
+
+The main approach matches the baseline, and combining them is best (p = 0.007). E1: plot facets
+alone 15.1%, overall description alone 22.2%. E2: with 10% of train people, 21.9% against the
+baseline's 9.6%. E3: soft maximum (temperature 0.1) 22.3%, plain averaging 18.1%. The learned
+weights are now the app's defaults (see `../BookCore/README.md`).
+
 ## Options
 
 | Script | Option | What it does |
@@ -156,6 +242,7 @@ with the defaults. For a smaller one, use `--dims 256` and/or `--facet-dims 64`.
 python -m pytest
 ```
 They run offline with fake API responses and a fake model.
+The evaluation scripts in section 5 have no tests of their own.
 
 ## Notes
 

@@ -3,4 +3,6 @@ numpy>=1.26
 sentence-transformers>=3.0
 python-dotenv>=1.0
 tqdm>=4.66
+duckdb>=1.0
+matplotlib>=3.8
 pytest>=8.0

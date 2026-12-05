@@ -86,7 +86,6 @@ class AllModelsExhausted(RuntimeError):
     """Every model hit its daily quota. Rerun later; finished items are kept."""
 
 
-# ---------- prompt and parsing ----------
 
 def describe_item(item: RawItem, context: str | None = None, synopsis_chars: int = 900) -> str:
     """One work as shown to the model: Wikipedia text when we have it, otherwise the
@@ -189,7 +188,6 @@ def failed_generation(error: ApiError) -> str | None:
     return details.get("failed_generation") or ""
 
 
-# ---------- providers ----------
 
 class Extractor:
     """Describes a batch of items. Subclasses send the request for one provider/model."""
@@ -252,8 +250,7 @@ class GroqExtractor(Extractor):
                  seconds_per_item: float = 7.0):
         super().__init__(models)
         self.client = client
-        # Pacing scales with request size: 5 items wait 35 s, a single-item retry only 7 s.
-        # That keeps token use under the free tier's 8,000 tokens a minute either way.
+        # Scale pacing to fit the provider's token quota.
         self.seconds_per_item = seconds_per_item
         self.headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
@@ -335,7 +332,6 @@ def fake_extractor(items: list[RawItem]) -> dict[str, dict]:
     return results
 
 
-# ---------- running it ----------
 
 def context_key(text: str | None) -> str:
     """Short fingerprint of the text an item's facets were written from."""

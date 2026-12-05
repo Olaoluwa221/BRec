@@ -12,7 +12,6 @@ from catalog_pipeline.sources import anilist, igdb, openlibrary, tmdb
 from catalog_pipeline.text import clean_text, embedding_text, truncate
 
 
-# ---------- text ----------
 
 def test_clean_text_strips_html_entities_and_source_notes():
     raw = "A <i>young</i> wizard&#039;s tale.<br><br>(Source: Crunchyroll) [Written by MAL Rewrite]"
@@ -43,7 +42,6 @@ def test_unknown_media_type_is_rejected():
         RawItem(id="x", title="X", media_type="podcast")
 
 
-# ---------- source parsers (fixtures shaped like real API responses) ----------
 
 def test_tmdb_movie():
     item = tmdb.parse_movie({
@@ -88,7 +86,7 @@ def anilist_media(**overrides):
 def test_anilist_media():
     item = anilist.parse_media(anilist_media())
     assert item.id == "anilist-154587" and item.title == "Frieren: Beyond Journey's End"
-    assert item.tags == ["Elf"]  # spoiler and low-rank tags dropped
+    assert item.tags == ["Elf"]                                     
     assert item.synopsis == "An elf mage outlives her party."
     assert item.external_ids == {"anilist": "154587", "mal": "52991"}
 
@@ -135,7 +133,6 @@ def test_openlibrary_description_can_be_string_or_object():
     assert openlibrary._description({}) == ""
 
 
-# ---------- build ----------
 
 def sample_items():
     return [
@@ -165,7 +162,7 @@ def test_clean_items_removes_duplicates_and_thin_items():
 
 def test_order_interleaves_media_types_by_popularity():
     ordered = order_by_popularity(clean_items(sample_items()))
-    assert [i.id for i in ordered][:2] == ["b2", "m1"]  # most popular book and most popular movie first
+    assert [i.id for i in ordered][:2] == ["b2", "m1"]                                                  
 
 
 def test_build_writes_a_catalog_the_swift_app_can_load(tmp_path):
@@ -178,10 +175,9 @@ def test_build_writes_a_catalog_the_swift_app_can_load(tmp_path):
 
     entry = next(e for e in loaded if e["id"] == "b1")
     assert entry["mediaType"] == "book" and entry["creators"] == ["A. Author"]
-    assert "year" not in entry and "facets" not in entry  # empty values are left out
+    assert "year" not in entry and "facets" not in entry                             
     assert len(entry["embedding"]) == vectors.dimension
 
-    # Similar content ends up close: the sci-fi movie's nearest book is the sci-fi book.
     index = {item.id: n for n, item in enumerate(items)}
     assert vectors.similarity(index["m1"], index["b1"]) > vectors.similarity(index["m1"], index["b2"])
 
@@ -203,7 +199,6 @@ def test_reduce_dimensions_keeps_unit_length():
     assert np.allclose(np.linalg.norm(reduced, axis=1), 1, atol=1e-5)
 
 
-# ---------- Open Library: fiction only, English titles (from a real spot-check report) ----------
 
 def ol_doc(title, subjects, key="/works/OL1W"):
     return {"key": key, "title": title, "subject": subjects, "readinglog_count": 10}
@@ -260,4 +255,4 @@ def test_openlibrary_uses_english_edition_titles():
             return handler(url, params or {})
 
     items = openlibrary.fetch(Client(), limit=10)
-    assert [i.title for i in items] == ["Crime and Punishment"]  # War and Peace had no English edition listed
+    assert [i.title for i in items] == ["Crime and Punishment"]                                               

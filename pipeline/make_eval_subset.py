@@ -30,7 +30,6 @@ def main() -> None:
         print("Warning: this prepared data was made by the old prepare_amazon.py, without the latest "
               "cleaning. Rerun prepare_amazon.py first for a clean set.", flush=True)
 
-    # 1. Popularity: prepared ratings have one row per person and work, so this counts people.
     print("Counting ratings...", flush=True)
     count: Counter[str] = Counter()
     domain: dict[str, str] = {}
@@ -46,7 +45,6 @@ def main() -> None:
     films, books = top("movie", args.films), top("book", args.books)
     kept_works = set(films) | set(books)
 
-    # 2. People who still enjoyed enough of the kept works.
     liked: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     with ratings_path.open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -54,7 +52,6 @@ def main() -> None:
                 liked[row["user_id"]][0 if row["domain"] == "movie" else 1] += 1
     people = {u for u, (m, b) in liked.items() if m >= args.min_movie_likes and b >= args.min_book_likes}
 
-    # 3. Their ratings of the kept works (low ratings too: they are the dislikes).
     out.mkdir(parents=True, exist_ok=True)
     rows = 0
     per_person: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])  # films, books, enjoyed films, enjoyed books
@@ -73,7 +70,6 @@ def main() -> None:
                 if float(row["rating"]) >= LIKED:
                     stats[2 if film else 3] += 1
 
-    # 4. The kept works' lines, unchanged, most-rated first.
     (out / "raw").mkdir(exist_ok=True)
     for name, ids in (("amazon_movies.jsonl", films), ("amazon_books.jsonl", books)):
         wanted = set(ids)
@@ -87,7 +83,6 @@ def main() -> None:
         with (out / "raw" / name).open("w", encoding="utf-8") as g:
             g.writelines(lines[i] for i in ids if i in lines)
 
-    # 5. Summary.
     n = len(people)
     avg = [sum(s[k] for s in per_person.values()) / n for k in range(4)] if n else [0, 0, 0, 0]
     rel = out.relative_to(ROOT).as_posix() if out.is_relative_to(ROOT) else out.as_posix()

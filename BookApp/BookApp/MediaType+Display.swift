@@ -12,7 +12,6 @@ extension MediaType {
         }
     }
 
-    /// SF Symbol name for this kind of item.
     var systemImage: String {
         switch self {
         case .movie: "film"
@@ -26,7 +25,6 @@ extension MediaType {
 }
 
 extension CatalogItem {
-    /// "Anime · 2019", or "Book · 2007 · Patrick Rothfuss"
     var subtitle: String {
         [mediaType.displayName, year.map { String($0) }, creators.first]
             .compactMap { $0 }

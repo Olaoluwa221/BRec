@@ -1,23 +1,15 @@
 import Foundation
 
-/// One movie, show, anime, game or book in the catalog, with its precomputed embeddings.
-/// Two items are equal when their ids match.
 public struct CatalogItem: Identifiable, Codable, Hashable, Sendable {
-    /// Stable, unique id, e.g. "tmdb-movie-603", "anilist-21", "igdb-1942", "ol-OL27448W".
     public let id: String
     public let title: String
     public let mediaType: MediaType
     public let genres: [String]
     public let year: Int?
-    /// Authors for books; empty for most other items.
     public let creators: [String]
-    /// Poster or cover image, if the source had one.
     public let image: URL?
-    /// The whole item in one vector (title, genres, themes and synopsis together).
     public let embedding: Embedding
-    /// Short descriptions per facet. The pipeline includes these for books only.
     public let facetText: [Facet: String]
-    /// One vector per facet, stored in `Facet.allCases` order; nil where the item has none.
     let facetEmbeddings: [Embedding?]
 
     public init(id: String,
@@ -42,7 +34,6 @@ public struct CatalogItem: Identifiable, Codable, Hashable, Sendable {
         self.facetEmbeddings = Facet.allCases.map { facets[$0] }
     }
 
-    /// The vector for one facet, if the item has it.
     public func facet(_ facet: Facet) -> Embedding? {
         facetEmbeddings[facet.index]
     }
@@ -55,8 +46,6 @@ public struct CatalogItem: Identifiable, Codable, Hashable, Sendable {
         case id, title, mediaType, genres, year, creators, image, embedding, facets, facetText
     }
 
-    /// Optional fields may be missing from the JSON (the pipeline leaves out empty values).
-    /// Unknown facet names are ignored, so older apps can read newer catalogs.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)

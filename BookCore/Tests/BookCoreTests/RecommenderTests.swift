@@ -4,7 +4,7 @@ import Testing
 
 struct RecommenderTests {
     let catalog = Fixtures.catalog
-    let plain = Recommender(diversity: 0) // pure similarity ranking, easier to reason about
+    let plain = Recommender(diversity: 0)
 
     @Test func emptyProfileGetsNoRecommendations() {
         #expect(plain.recommend(for: TasteProfile(), from: catalog).isEmpty)
@@ -27,8 +27,6 @@ struct RecommenderTests {
         var profile = TasteProfile()
         profile.like(Fixtures.fantasyAnime.id)
         profile.like(Fixtures.scifiGame.id)
-        // Averaging would point at the half-fantasy, half-sci-fi "mixed" book.
-        // Multi-interest matching gives the best book for each taste instead.
         let ids = plain.recommend(for: profile, from: catalog, limit: 2).map(\.book.id)
         #expect(ids == ["fantasy-book", "scifi-book"])
     }
@@ -52,10 +50,10 @@ struct RecommenderTests {
     @Test func ratedAndExcludedBooksAreSkipped() {
         var profile = TasteProfile()
         profile.like(Fixtures.fantasyAnime.id)
-        profile.like(Fixtures.fantasyBook.id)      // already liked
-        profile.dislike(Fixtures.mixedBook.id)     // thumbs-down
+        profile.like(Fixtures.fantasyBook.id)
+        profile.dislike(Fixtures.mixedBook.id)
         let ids = Set(plain.recommend(for: profile, from: catalog,
-                                      excluding: [Fixtures.fantasyBookSequel.id], // "already read"
+                                      excluding: [Fixtures.fantasyBookSequel.id],
                                       limit: 100).map(\.book.id))
         #expect(ids == ["scifi-book", "romance-book"])
     }
@@ -90,9 +88,8 @@ struct RecommenderTests {
         profile.like(Fixtures.romanceMovie.id)
         let rec = plain.recommend(for: profile, from: catalog, limit: 100)
             .first { $0.book.id == "fantasy-book" }!
-        // Romance has zero overlap with this book, so it's never used as a reason.
         #expect(rec.because.map(\.id) == ["fantasy-anime", "scifi-game"])
-        #expect(rec.sharedFacets.isEmpty) // this catalog has no facets
+        #expect(rec.sharedFacets.isEmpty)
     }
 
     @Test func respectsLimit() {
@@ -104,8 +101,6 @@ struct RecommenderTests {
 }
 
 struct FacetMatchingTests {
-    // A dark show, a book that is similar "overall" but different in feel,
-    // and a book that is a little less similar overall but matches tone and themes.
     let darkShow = CatalogItem(id: "dark-show", title: "Dark Show", mediaType: .tvShow,
                                embedding: Embedding([1, 0]),
                                facets: [.tone: Embedding([1, 0]), .themes: Embedding([1, 0])])
@@ -117,7 +112,6 @@ struct FacetMatchingTests {
                                facets: [.tone: Embedding([0.9, 0.436]), .themes: Embedding([1, 0])],
                                facetText: [.themes: "power, betrayal"])
 
-    /// Facet-heavy weights (the app's old hand-set ones), to test the facet mechanism itself.
     let facetHeavy = Recommender(facetWeights: [.themes: 0.25, .tone: 0.20, .story: 0.10, .characters: 0.10,
                                                 .setting: 0.08, .audience: 0.07],
                                  overallWeight: 0.2, dislikePenalty: 0.5, diversity: 0)
@@ -134,8 +128,6 @@ struct FacetMatchingTests {
     }
 
     @Test func learnedDefaultsLeanOnTheOverallEmbedding() throws {
-        // The learned weights put about two-thirds of the weight on the overall embedding,
-        // so here the book that matches overall wins, unlike with facet-heavy weights.
         let catalog = try Catalog(items: [darkShow, sameOverall, sameFeel])
         var profile = TasteProfile()
         profile.like(darkShow.id)

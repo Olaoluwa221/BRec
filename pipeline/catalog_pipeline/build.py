@@ -119,8 +119,7 @@ def build_catalog(items: list[RawItem], model: str, dims: int | None = None, cen
         log.info("Embedding facet %r for %d items", facet, len(rows))
         texts = [facets[items[n].id][facet] for n in rows]
         vectors = finish(embed_texts(texts, model), facet_dims)
-        # A facet whose text is the same for every item carries no information (and
-        # centering turns it into zeros), so such vectors are left out.
+        # Omit facets whose vectors carry no information.
         kept = {n: v for n, v in zip(rows, vectors) if np.linalg.norm(v) > 1e-6}
         if kept:
             facet_vectors[facet] = kept

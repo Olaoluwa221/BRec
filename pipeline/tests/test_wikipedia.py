@@ -41,9 +41,9 @@ def test_read_article_finds_plot_and_themes():
 
 def test_plot_heading_priority_and_fallback():
     text = "Lead.\n\n== Story ==\nThe story.\n\n== Plot ==\nThe plot.\n"
-    assert read_article(text)[1] == "The plot."           # "Plot" beats "Story"
+    assert read_article(text)[1] == "The plot."                                 
     text = "Lead.\n\n== Plot of the first season ==\nSeason plot.\n"
-    assert read_article(text)[1] == "Season plot."        # contains "plot"
+    assert read_article(text)[1] == "Season plot."                         
 
 
 def test_disambiguation_pages_are_rejected():
@@ -99,7 +99,6 @@ def article(lead, plot=None, heading="Plot"):
     return lead + (f"\n\n== {heading} ==\n{plot}\n" if plot else "\n\n== Production ==\nMade.\n")
 
 
-# ---------- cases taken from a real trial run ----------
 
 def test_anime_season_page_takes_the_plot_from_the_parent_article(tmp_path):
     item = raw("anilist-101922", "anime", "Demon Slayer: Kimetsu no Yaiba", anilist="101922")
@@ -152,10 +151,8 @@ def test_redirect_titles_count_as_matches():
 
 def test_right_kind_of_work_is_required():
     from catalog_pipeline.wikipedia import search_article
-    # The book "November 9" must not pick up the article about the date.
     wiki = FakeWiki(articles={"November 9": "November 9 is the 313th day of the year in the Gregorian calendar."})
     assert search_article(wiki, raw("ol-2", "book", "November 9", 2015)) is None
-    # The book "It" gets the novel, found by the exact-name guess before any search.
     wiki = FakeWiki(articles={"It (novel)": article("It is a 1986 horror novel by Stephen King.", "Seven children.")})
     assert search_article(wiki, raw("ol-3", "book", "It", 1986)) == "It (novel)"
 
@@ -178,7 +175,7 @@ def test_fetch_all_resumes_and_redoes_older_versions(tmp_path):
     out = tmp_path / "w.jsonl"
     out.write_text(json.dumps({"id": "old", "article": "Old", "found_by": "search", "lead": "x", "plot": "",
                                "themes": ""}) + "\n", encoding="utf-8")
-    assert load_wikipedia(out) == {}  # written by the earlier rules: looked up again
+    assert load_wikipedia(out) == {}                                                 
     item = raw("tmdb-movie-1", "movie", "A Film", tmdb="1")
     wiki = FakeWiki(sparql={"1": "A Film"}, articles={"A Film": article("A Film is a 2001 film.", "Things happen.")})
     fetch_all(wiki, [item], out)

@@ -1,8 +1,6 @@
 import SwiftUI
 import BookCore
 
-/// Decides what to show: a spinner at launch, the sign-in screen, or the app.
-/// Also connects the store to the server when someone signs in.
 struct ContentView: View {
     @State private var auth = AuthManager()
     @State private var store = RecommendationStore()

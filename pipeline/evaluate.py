@@ -71,7 +71,6 @@ plt.rcParams.update({
 })
 
 
-# ---------------------------------------------------------------- data
 
 def decode(value) -> np.ndarray:
     if isinstance(value, str):
@@ -164,7 +163,6 @@ class Data:
         return out, np.array(present)
 
 
-# ---------------------------------------------------------------- scoring
 
 def pool(rows: np.ndarray, temperature: float | None) -> np.ndarray:
     """Multi-interest pooling over a person's liked films (rows: films x books), as in the app:
@@ -270,7 +268,6 @@ def training_rows(data: Data, people: list[str], temperature: float | None, seed
     return np.vstack(xs), np.concatenate(ys), np.concatenate(owner)
 
 
-# ---------------------------------------------------------------- metrics
 
 def rank_metrics(scores: np.ndarray, enjoyed: np.ndarray, rng: np.random.Generator) -> tuple[float, float, float]:
     jitter = rng.random(len(scores)) * 1e-9          # break exact ties fairly
@@ -304,7 +301,6 @@ def paired(a: np.ndarray, b: np.ndarray, rng: np.random.Generator) -> tuple[floa
     return mean, lo, hi, float(p)
 
 
-# ---------------------------------------------------------------- experiment
 
 class Experiment:
     def __init__(self, data: Data, seed: int) -> None:
@@ -372,7 +368,6 @@ def main() -> None:
                      f"Test people: **{len(test):,}** (never used for training or choosing settings). "
                      f"Candidate books: **{len(data.book_ids):,}**. Films: {len(data.film_ids):,}.\n"]
 
-    # ---- E3 first: choose the temperature on dev people
     log("E3: pooling temperature (choosing on dev)...")
     temp_rows = []
     for t in TEMPERATURES:
@@ -386,7 +381,6 @@ def main() -> None:
     best_t = max(temp_rows, key=lambda r: r[1][2])[0]
     log(f"   chosen on dev: T={fmt_t(best_t)}")
 
-    # ---- main comparison
     log("Main comparison...")
     pop = data.popularity.copy()
     results["Most popular"] = evaluate(data, test, lambda u: pop, args.seed)
@@ -398,7 +392,6 @@ def main() -> None:
     cf_cols = columns(COMPONENTS, cf=True)
     results["Learned weights + CF"] = exp.run(exp.train(best_t, cf_cols), best_t, cf_cols)
 
-    # ---- E1 components
     log("E1: removing components...")
     ablations = {
         "Overall vector only (no facets)": columns(["overall"]),
@@ -410,7 +403,6 @@ def main() -> None:
     for name, cols in ablations.items():
         results[f"E1 {name}"] = exp.run(exp.train(best_t, cols), best_t, cols)
 
-    # ---- E2 training size
     log("E2: training data size...")
     sizes = [0.1, 0.25, 0.5, 1.0]
     size_rows, cf_size_rows = [], []
@@ -431,7 +423,6 @@ def main() -> None:
         log(f"   {frac:.0%} of train people: main NDCG@10 {runs.mean(axis=0)[2]:.4f}, "
             f"CF NDCG@10 {cf_runs.mean(axis=0)[2]:.4f}")
 
-    # ---- learned weights with bootstrap over train people
     log("Learned weights (bootstrap over train people)...")
     x, y, owner = exp.rows(best_t)
     n_train = len(data.people["train"])
@@ -446,7 +437,6 @@ def main() -> None:
     boot = np.array(boot)
     names = COMPONENTS + [f"dislike: {c}" for c in COMPONENTS]
 
-    # ---------------------------------------------------------------- tables
     log("Writing tables and charts...")
     metric_names = ["Hit@10", "Recall@10", "NDCG@10"]
     with (out / "metrics.csv").open("w", newline="", encoding="utf-8") as f:
@@ -507,7 +497,6 @@ def main() -> None:
     md += [f"| {c} | {data.coverage[c]:.0%} |" for c in COMPONENTS] + [""]
     (out / "results.md").write_text("\n".join(md), encoding="utf-8")
 
-    # ---------------------------------------------------------------- charts
     def bars(names_, labels, path, title, highlight):
         fig, axes = plt.subplots(1, 2, figsize=(9.6, 0.45 * len(names_) + 1.4), sharey=True)
         for ax, j, metric in ((axes[0], 0, "Hit@10"), (axes[1], 2, "NDCG@10")):
@@ -590,7 +579,6 @@ def main() -> None:
     fig.savefig(out / "fig_learned_weights.png", dpi=200)
     plt.close(fig)
 
-    # ---------------------------------------------------------------- examples
     feats = exp.eval_features("test", best_t)
     ex = ["# Example recommendations (test people, main approach)\n",
           "Books marked ✓ are ones the person rated 4-5 stars (hidden from the model).\n"]

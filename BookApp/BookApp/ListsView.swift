@@ -1,7 +1,6 @@
 import SwiftUI
 import BookCore
 
-/// The user's saved books. Swipe left to remove one.
 struct ListsView: View {
     let store: RecommendationStore
 

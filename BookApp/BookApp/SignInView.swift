@@ -1,7 +1,6 @@
 import AuthenticationServices
 import SwiftUI
 
-/// First screen for anyone who isn't signed in and hasn't chosen guest mode.
 struct SignInView: View {
     let auth: AuthManager
 
@@ -43,7 +42,6 @@ struct SignInView: View {
     }
 }
 
-/// Apple's standard button, wired to AuthManager. Used here and in the Account tab.
 struct AppleSignInButton: View {
     let auth: AuthManager
     @Environment(\.colorScheme) private var colorScheme

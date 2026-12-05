@@ -4,8 +4,6 @@ import Foundation
 import Observation
 import Supabase
 
-/// Who is using the app: nobody yet, a guest (data stays on this device),
-/// or a signed-in user (data syncs through Supabase).
 @MainActor
 @Observable
 final class AuthManager {
@@ -27,7 +25,6 @@ final class AuthManager {
         self.client = client
     }
 
-    /// Call once at launch. Picks up a saved session if there is one.
     func restore() async {
         do {
             let session = try await client.auth.session
@@ -37,9 +34,6 @@ final class AuthManager {
         }
     }
 
-    // MARK: - Sign in with Apple
-
-    /// Pass to SignInWithAppleButton's onRequest.
     func prepare(_ request: ASAuthorizationAppleIDRequest) {
         let nonce = Self.randomNonce()
         currentNonce = nonce
@@ -47,7 +41,6 @@ final class AuthManager {
         request.nonce = Self.sha256(nonce)
     }
 
-    /// Pass SignInWithAppleButton's onCompletion result here.
     func complete(_ result: Result<ASAuthorization, any Error>) async {
         errorMessage = nil
         switch result {
@@ -68,7 +61,6 @@ final class AuthManager {
                 let session = try await client.auth.signInWithIdToken(
                     credentials: .init(provider: .apple, idToken: idToken, nonce: nonce)
                 )
-                // Apple only sends the name on the very first sign-in, so save it now.
                 if let name = credential.fullName, name.givenName != nil || name.familyName != nil {
                     let fullName = PersonNameComponentsFormatter().string(from: name)
                     _ = try? await client.auth.update(user: UserAttributes(data: ["full_name": .string(fullName)]))
@@ -81,8 +73,6 @@ final class AuthManager {
         }
     }
 
-    // MARK: - Other actions
-
     func continueAsGuest() {
         UserDefaults.standard.set(true, forKey: Self.guestKey)
         state = .guest
@@ -93,7 +83,6 @@ final class AuthManager {
         state = .signedOut
     }
 
-    /// Deletes the account and everything stored with it on the server.
     func deleteAccount() async {
         do {
             try await client.rpc("delete_user").execute()
@@ -105,11 +94,9 @@ final class AuthManager {
         }
     }
 
-    // MARK: - Nonce helpers (protects the sign-in from replay attacks)
-
     private static func randomNonce(length: Int = 32) -> String {
         let characters = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
-        var generator = SystemRandomNumberGenerator() // cryptographically secure on Apple platforms
+        var generator = SystemRandomNumberGenerator()
         return String((0..<length).map { _ in characters.randomElement(using: &generator)! })
     }
 

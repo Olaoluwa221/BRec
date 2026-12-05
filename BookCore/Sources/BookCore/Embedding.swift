@@ -1,13 +1,6 @@
 import Foundation
 
-/// A text embedding: a list of numbers describing what an item is "about".
-///
-/// Values are normalized to length 1 when created, so cosine similarity
-/// is just a dot product.
-///
-/// In JSON it can be either a plain array of numbers, or (to keep big catalogs
-/// small) a base64 string of signed bytes, each byte being the value × 127.
-/// Encoding always writes the plain array.
+// Embeddings are normalized so cosine similarity is a dot product.
 public struct Embedding: Codable, Hashable, Sendable {
     public let values: [Float]
 
@@ -17,8 +10,6 @@ public struct Embedding: Codable, Hashable, Sendable {
 
     public var dimension: Int { values.count }
 
-    /// Cosine similarity in the range -1...1 (1 = same direction, 0 = unrelated).
-    /// Both embeddings must have the same dimension; `Catalog` checks this when loading.
     public func cosineSimilarity(to other: Embedding) -> Float {
         precondition(dimension == other.dimension,
                      "Embedding dimension mismatch: \(dimension) vs \(other.dimension)")

@@ -1,7 +1,6 @@
 import SwiftUI
 import BookCore
 
-/// Search the catalog and heart the things you love.
 struct FavoritesView: View {
     let store: RecommendationStore
     @State private var query = ""
