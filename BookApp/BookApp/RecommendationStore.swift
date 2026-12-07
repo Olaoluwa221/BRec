@@ -6,6 +6,7 @@ import BookCore
 @Observable
 final class RecommendationStore {
     enum SyncStatus: Equatable {
+        case off
         case syncing
         case synced(Date)
         case failed(String)

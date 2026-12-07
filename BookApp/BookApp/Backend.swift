@@ -3,8 +3,8 @@ import Supabase
 
 enum Backend {
     static let url: URL = {
-        guard let value = configuredValue("SUPABASE_URL"),
-              let url = URL(string: value),
+        let value = configuredValue("SUPABASE_URL")
+        guard let url = URL(string: value),
               url.scheme == "https" else {
             fatalError("Missing or invalid SUPABASE_URL. Configure Supabase.local.xcconfig.")
         }
