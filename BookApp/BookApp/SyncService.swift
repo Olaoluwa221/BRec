@@ -20,6 +20,7 @@ nonisolated struct SyncService: Sendable {
     nonisolated private struct RatingRow: Codable, Sendable {
         let userID: UUID
         let itemID: String
+        let rating: String
         let weight: Float
 
         enum CodingKeys: String, CodingKey {
