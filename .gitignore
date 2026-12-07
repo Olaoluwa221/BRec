@@ -3,6 +3,7 @@
 xcuserdata/
 DerivedData/
 *.xcuserstate
+/BookApp/Supabase.local.xcconfig
 
 # Swift Package Manager
 .build/
